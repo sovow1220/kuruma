@@ -149,7 +149,7 @@ async function ask(chain, origin){
         textQuery:chain.query, languageCode:'ja', regionCode:'JP', pageSize:20,
         locationBias:{circle:{center:origin, radius:5000}},
         ...(chain.type ? {includedType:chain.type, strictTypeFiltering:true, rankPreference:'DISTANCE'} : {}),
-        routingParameters:{origin, travelMode:'DRIVE', routingPreference:'TRAFFIC_AWARE'}
+        routingParameters:{origin, travelMode:'DRIVE', routingPreference:'TRAFFIC_AWARE_OPTIMAL'}
       })
     });
   }catch(e){ throw new Error('通信できませんでした。電波を確認してもう一度お試しください。'); }
