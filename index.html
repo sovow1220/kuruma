@@ -76,14 +76,23 @@ const SHOW = 5, MONTH_LIMIT = 950, REUSE_MS = 3 * 60e3;
 // query=Googleに投げる言葉 / match=店名に含まれるべき言葉 / not=除外する言葉
 const DEFAULTS = [
   {label:'OKストア', query:'オーケー スーパーマーケット', match:'オーケー|^ok', not:'駐車場|駐輪場|atm|本社'},
-  {label:'クリエイト', query:'クリエイトSD ドラッグストア', match:'クリエイト|createsd', not:'駐車場|駐輪場|本社|クリエイト薬局|薬局クリエイト'}
+  {label:'クリエイト', query:'クリエイトSD ドラッグストア', match:'クリエイト|createsd', not:'駐車場|駐輪場|本社|クリエイト薬局|薬局クリエイト'},
+  {label:'ave', query:'エイヴイ スーパーマーケット', match:'エイ[ヴビブ][イィ]|^ave(?!nue)|スーパーave', not:'駐車場|駐輪場|atm|本社|本部'},
+  {label:'コンビニ', query:'コンビニ', match:'', not:'駐車場|駐輪場|atm', type:'convenience_store'},
+  {label:'ラーメン', query:'ラーメン', match:'', not:'駐車場|駐輪場', type:'ramen_restaurant'}
 ];
+const VERSION = 2; // DEFAULTSを増やしたら上げる（保存済みの端末にも新しいボタンが足される）
 const $ = id => document.getElementById(id);
 const store = {
   get(k, d){ try{ const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
 };
 let key = store.get('km_key', ''), chains = store.get('km_chains', DEFAULTS), usage = store.get('km_usage', {});
+if(store.get('km_ver', 1) < VERSION){
+  const have = new Set(chains.map(c => c.label));
+  if(store.get('km_chains', null)) store.set('km_chains', chains = chains.concat(DEFAULTS.slice(2).filter(c => !have.has(c.label))));
+  store.set('km_ver', VERSION);
+}
 let current = null, run = 0;
 const cache = new Map();
 
@@ -139,6 +148,7 @@ async function ask(chain, origin){
       body:JSON.stringify({
         textQuery:chain.query, languageCode:'ja', regionCode:'JP', pageSize:20,
         locationBias:{circle:{center:origin, radius:5000}},
+        ...(chain.type ? {includedType:chain.type, strictTypeFiltering:true, rankPreference:'DISTANCE'} : {}),
         routingParameters:{origin, travelMode:'DRIVE', routingPreference:'TRAFFIC_AWARE'}
       })
     });
