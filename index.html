@@ -86,9 +86,10 @@ const DEFAULTS = [
   {label:'ave', query:'エイヴイ スーパーマーケット', match:'エイ[ヴビブ][イィ]|^ave(?!nue)|スーパーave', not:'駐車場|駐輪場|atm|本社|本部', v:2},
   {label:'コンビニ', query:'コンビニ', match:'', not:'駐車場|駐輪場|atm', type:'convenience_store', v:2},
   {label:'ラーメン', query:'ラーメン', match:'', not:'駐車場|駐輪場', type:'ramen_restaurant', v:2},
-  {label:'西松屋', query:'西松屋', match:'西松屋', not:'駐車場|駐輪場|本社|本部', v:3}
+  {label:'西松屋', query:'西松屋', match:'西松屋', not:'駐車場|駐輪場|本社|本部', v:3},
+  {label:'ニトリ', query:'ニトリ', match:'ニトリ', not:'駐車場|駐輪場|本社|本部|配送|物流|倉庫|営業所', v:4}
 ];
-const VERSION = 3; // DEFAULTSを増やしたら上げ、足した行のvも同じ数にする（保存済みの端末にもその行だけ足される）
+const VERSION = 4; // DEFAULTSを増やしたら上げ、足した行のvも同じ数にする（保存済みの端末にもその行だけ足される）
 const $ = id => document.getElementById(id);
 const store = {
   get(k, d){ try{ const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
